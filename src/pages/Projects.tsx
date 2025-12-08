@@ -1,4 +1,6 @@
-import {FaGithub} from "react-icons/fa";
+import { FaGithub } from "react-icons/fa";
+import { useEffect, useState } from "react";
+import {getProjects} from "../api";
 
 interface Project {
   title: string;
@@ -53,12 +55,34 @@ const projectsData: Project[] = [
 ];
 
 export default function ProjectsPage() {
+  // useState hook to hold project data served from backend
+  const [projects, setProjects] = useState<Project[]>([]);
+
+  // useEffect hook to execute API call upon component mounting
+  useEffect(() => {
+    getProjects().then(setProjects).catch(console.error);
+  }, [])
+
   return (
     <section className="min-h-screen bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-white py-20">
       <div className="container mx-auto px-6">
         <h1 className="text-5xl font-bold text-center mb-16">Projects</h1>
 
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+
+          { /*map projects data into JSX components */ }
+          <div>
+            {projects.map(p => (
+              <div key={p.title}>
+                <h2>{p.title}</h2>
+                <p>{p.description}</p>
+                <ul>
+                  {p.tech.map(tech => <li key={tech}>{tech}</li>)}
+                </ul>
+              </div>
+            ))}
+          </div>
+
           {projectsData.map((project, idx) => (
             <div
               key={idx}
